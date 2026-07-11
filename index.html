@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>카테고리 Todo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Supabase Todo</p>
+          <h1>카테고리별 할 일 관리</h1>
+        </div>
+        <button id="reloadButton" class="ghost-button" type="button">새로고침</button>
+      </header>
+
+      <section id="setupNotice" class="notice hidden">
+        <strong>Supabase 설정이 필요합니다.</strong>
+        <span>app.js 상단의 SUPABASE_URL과 SUPABASE_ANON_KEY를 본인 프로젝트 값으로 바꿔주세요.</span>
+      </section>
+
+      <section id="message" class="message hidden" role="status"></section>
+
+      <div class="workspace">
+        <aside class="sidebar" aria-label="카테고리">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>카테고리</h2>
+              <span id="categoryCount" class="subtle">0개</span>
+            </div>
+
+            <form id="categoryForm" class="stack-form">
+              <label for="categoryName">새 카테고리</label>
+              <div class="inline-form">
+                <input id="categoryName" name="categoryName" type="text" placeholder="예: 공부" required />
+                <button type="submit">추가</button>
+              </div>
+            </form>
+
+            <div id="categoryList" class="category-list"></div>
+          </section>
+        </aside>
+
+        <section class="content">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>할 일 추가</h2>
+                <p class="subtle">제목, 카테고리, 해야 하는 날짜를 입력하세요.</p>
+              </div>
+            </div>
+
+            <form id="todoForm" class="todo-form">
+              <label>
+                제목
+                <input id="todoTitle" name="todoTitle" type="text" placeholder="예: Todo 화면 설계하기" required />
+              </label>
+              <label>
+                카테고리
+                <select id="todoCategory" name="todoCategory" required></select>
+              </label>
+              <label>
+                해야 하는 날짜
+                <input id="todoDate" name="todoDate" type="date" required />
+              </label>
+              <button type="submit">할 일 추가</button>
+            </form>
+          </section>
+
+          <section class="toolbar" aria-label="할 일 필터">
+            <button class="filter-button active" type="button" data-filter="all">전체</button>
+            <button class="filter-button" type="button" data-filter="selected">선택 카테고리</button>
+            <button class="filter-button" type="button" data-filter="completed">완료</button>
+          </section>
+
+          <section class="date-toolbar panel" aria-label="날짜 이동">
+            <button id="previousDateButton" class="ghost-button" type="button">이전</button>
+            <button id="todayDateButton" type="button">오늘</button>
+            <button id="nextDateButton" class="ghost-button" type="button">다음</button>
+            <label for="selectedDate">
+              직접 선택
+              <input id="selectedDate" type="date" />
+            </label>
+            <div class="date-summary">
+              <strong id="selectedDateLabel">오늘</strong>
+              <span id="selectedDateHint" class="subtle">선택한 날짜 기준으로 할 일을 나눕니다.</span>
+            </div>
+          </section>
+
+          <section class="panel stats-panel" aria-label="카테고리별 통계">
+            <div class="panel-heading">
+              <div>
+                <h2>카테고리별 통계</h2>
+                <p id="statsSource" class="subtle">category_stats View 기준</p>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-tile">
+                <span>전체 할 일</span>
+                <strong id="totalTodoCount">0</strong>
+              </article>
+              <article class="summary-tile">
+                <span>완료</span>
+                <strong id="completedTodoCount">0</strong>
+              </article>
+              <article class="summary-tile">
+                <span>남은 할 일</span>
+                <strong id="remainingTodoCount">0</strong>
+              </article>
+              <article class="summary-tile">
+                <span>전체 평균 달성속도</span>
+                <strong id="overallAverageSpeed">기록 없음</strong>
+              </article>
+            </div>
+
+            <div class="stats-table-wrap">
+              <table class="stats-table">
+                <thead>
+                  <tr>
+                    <th>카테고리</th>
+                    <th>전체</th>
+                    <th>완료</th>
+                    <th>남은 할 일</th>
+                    <th>평균 달성속도</th>
+                  </tr>
+                </thead>
+                <tbody id="statsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="board">
+            <article class="panel todo-column">
+              <div class="panel-heading">
+                <h2>밀린 할 일</h2>
+                <span id="overdueCount" class="count-badge">0</span>
+              </div>
+              <div id="overdueList" class="todo-list"></div>
+            </article>
+
+            <article class="panel todo-column">
+              <div class="panel-heading">
+                <h2 id="todayTitle">오늘 할 일</h2>
+                <span id="todayCount" class="count-badge">0</span>
+              </div>
+              <div id="todayList" class="todo-list"></div>
+            </article>
+
+            <article class="panel todo-column">
+              <div class="panel-heading">
+                <h2 id="extraTitle">다가오는 할 일</h2>
+                <span id="extraCount" class="count-badge">0</span>
+              </div>
+              <div id="extraList" class="todo-list"></div>
+            </article>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
